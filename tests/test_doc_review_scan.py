@@ -58,6 +58,36 @@ class DocReviewScanTests(unittest.TestCase):
             self.assertNotIn("alice_private", item.message)
             self.assertNotIn("custom_login_host", item.message)
 
+    def test_overlapping_findings_do_not_echo_sensitive_values(self):
+        # 同じ行の別ルールによる固有情報の再出力を防止
+        content = "\n".join(
+            [
+                "[参照](custom_login_host/missing.md)",
+                "~~~bash",
+                "# /home/alice_private/app を設定する。",
+                "# /home/alice_private/app を設定。",
+                "~~~",
+            ]
+        )
+        with tempfile.TemporaryDirectory() as directory:
+            doc = Path(directory) / "sample.md"
+            doc.write_text(content, encoding="utf-8")
+            findings = scan_docs.scan_file(
+                doc,
+                sensitive_tokens=[("実行環境のホスト名", "custom_login_host")],
+            )
+
+        rules = {(item.line, item.rule) for item in findings}
+        self.assertIn((1, "runtime-identifier"), rules)
+        self.assertIn((1, "broken-link"), rules)
+        self.assertIn((3, "personal-path"), rules)
+        self.assertIn((3, "code-comment-ending"), rules)
+        self.assertIn((4, "personal-path"), rules)
+        self.assertIn((4, "code-comment-period"), rules)
+        for item in findings:
+            self.assertNotIn("alice_private", item.message)
+            self.assertNotIn("custom_login_host", item.message)
+
     def test_detects_broken_relative_links_and_ignores_code_spans(self):
         # 実在リンク・コードスパン内ダミー・リンク切れの切り分けを検証
         with tempfile.TemporaryDirectory() as directory:

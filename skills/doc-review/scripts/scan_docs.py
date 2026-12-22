@@ -278,7 +278,7 @@ def check_markdown_links(line: str, line_no: int, file_path: Path, display_path:
                     rule="broken-link",
                     path=display_path,
                     line=line_no,
-                    message=f"リンク先が存在しません: {target_url}",
+                    message="リンク先が存在しません",
                 )
             )
 
@@ -305,7 +305,7 @@ def check_code_comment_ending(line: str, line_no: int, fence_lang: str, display_
                 rule="code-comment-ending",
                 path=display_path,
                 line=line_no,
-                message=f"コード内コメント文末の規約違反候補（体言止めに統一）: `{stripped}`",
+                message="コード内コメント文末の規約違反候補（体言止めに統一）",
             )
         ]
     if comment_body.endswith(("。", "．")):
@@ -315,7 +315,7 @@ def check_code_comment_ending(line: str, line_no: int, fence_lang: str, display_
                 rule="code-comment-period",
                 path=display_path,
                 line=line_no,
-                message=f"コード内コメント末尾に句点あり（句点なしの簡潔表現を推奨）: `{stripped}`",
+                message="コード内コメント末尾に句点あり（句点なしの簡潔表現を推奨）",
             )
         ]
     return []
